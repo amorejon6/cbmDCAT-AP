@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="cbmDCAT-AP: a DCAT-AP extension for content-based metadata, data dictionaries, field-level descriptions, and representative samples.">
+  <meta name="author" content="Adriana Morejón, Alberto Berenguer, Lucía de Espona, David Tomás, Jose-Norberto Mazón">
+  <title>cbmDCAT-AP — Content-Based Metadata Extension for DCAT-AP</title>
+  <link rel="icon" href="assets/cbm-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="cbmDCAT-AP home">
+        <img src="assets/cbm-logo.svg" alt="" width="44" height="44">
+        <span><strong>cbmDCAT-AP</strong><small>Content-Based Metadata Extension for DCAT-AP</small></span>
+      </a>
+      <div class="header-actions">
+        <a class="button secondary" href="vocabulary/cbmdcat-ap.ttl">Vocabulary (TTL)</a>
+        <a class="button" href="examples/urban-biodiversity.ttl">Example (TTL)</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell" id="top">
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-title">Contents</div>
+      <nav id="toc-nav"></nav>
+    </aside>
+
+    <main id="main" class="spec">
+      <div class="spec-head">
+        <h1>cbmDCAT-AP</h1>
+        <p class="subtitle">Content-Based Metadata Extension for DCAT-AP</p>
+        <dl class="metadata">
+          <div><dt>Document status</dt><dd>Published research profile documentation</dd></div>
+          <div><dt>Base profile</dt><dd><a href="https://semiceu.github.io/DCAT-AP/releases/3.0.0/">DCAT-AP 3.0</a></dd></div>
+          <div><dt>Reference publication</dt><dd><cite>Improving Data Discovery Effectiveness: Experimental Evaluation of Content-Based Catalogs in Data Spaces</cite></dd></div>
+          <div><dt>Journal</dt><dd><em>Computer Science and Information Systems</em> (2026)</dd></div>
+          <div><dt>Reference namespace</dt><dd><code>http://example.org/cbm#</code></dd></div>
+        </dl>
+        <div class="notice important">
+          <strong>Specification status.</strong> This website provides the public technical documentation of cbmDCAT-AP as introduced and evaluated in the published research article <cite>Improving Data Discovery Effectiveness: Experimental Evaluation of Content-Based Catalogs in Data Spaces</cite>. cbmDCAT-AP is an independent extension of DCAT-AP and is not an official SEMIC, European Commission, or W3C specification.
+        </div>
+      </div>
+
+      <section id="abstract" data-toc="Abstract">
+        <h2>Abstract</h2>
+        <p>cbmDCAT-AP is an additive extension of DCAT-AP for publishing content-level evidence about structured datasets. It complements traditional catalogue metadata with field-level descriptions, data dictionaries, representative field values, and explicit links between datasets and representative samples.</p>
+        <p>The extension is designed to improve fine-grained dataset discovery while preserving compatibility with existing DCAT-AP catalogues and harvesting workflows. Its central design choice is to make representative samples and structural metadata visible as catalogue artefacts so that consumers can assess dataset relevance before obtaining access to the complete data resource.</p>
+      </section>
+
+      <section id="reference-publication" data-toc="Reference publication">
+        <h2>Reference Publication</h2>
+        <p>cbmDCAT-AP was introduced and experimentally evaluated in the following peer-reviewed publication:</p>
+        <div class="notice">
+          <p><strong>Adriana Morejón, Alberto Berenguer, Lucía de Espona, David Tomás, and Jose-Norberto Mazón.</strong><br>
+          <cite>Improving Data Discovery Effectiveness: Experimental Evaluation of Content-Based Catalogs in Data Spaces.</cite><br>
+          <em>Computer Science and Information Systems</em>, 2026.</p>
+        </div>
+        <p>The publication defines the extension's motivation, scope, classes and properties, RDF representation, mappings to EDC, IDSA and CKAN, and its use with representative samples for content-informed dataset discovery.</p>
+      </section>
+
+      <section id="introduction" data-toc="Introduction">
+        <h2>Introduction</h2>
+        <section id="context" data-toc="Context" data-toc-level="3">
+          <h3>Context</h3>
+          <p>DCAT and DCAT-AP provide an interoperable basis for describing catalogues, datasets, distributions, and data services. Their dataset-level orientation is well suited to catalogue exchange, but it does not natively provide the field-level structure or representative content needed for some fine-grained discovery tasks.</p>
+          <p>In data spaces this limitation is especially relevant because consumers may need to assess a dataset before contractual or technical access to the full asset is granted. The same problem appears when selecting external open datasets for onboarding into a data space: high-level metadata may be insufficient to assess fitness for use without inspecting the data itself.</p>
+        </section>
+
+        <section id="scope" data-toc="Scope" data-toc-level="3">
+          <h3>Scope of the extension</h3>
+          <p>cbmDCAT-AP is intended for catalogue publishers and data-space operators that already expose metadata using DCAT-AP and need additional support for discovery based on dataset structure and content.</p>
+          <p>This version targets <strong>structured datasets, especially tabular data</strong>. It supports:</p>
+          <ul>
+            <li>data dictionaries associated with particular dataset distributions;</li>
+            <li>field-level metadata such as technical names, titles, types, descriptions, and representative values;</li>
+            <li>representative samples linked to the conceptual dataset;</li>
+            <li>reuse of DCAT/DCAT-AP, Dublin Core Terms, and Schema.org terms alongside the cbm namespace.</li>
+          </ul>
+          <p>Spatial, unstructured, and multimedia-specific data models are outside the scope of this version.</p>
+        </section>
+
+        <section id="design-principles" data-toc="Design principles" data-toc-level="3">
+          <h3>Design principles</h3>
+          <div class="principles">
+            <article><h4>Additive</h4><p>cbmDCAT-AP introduces new classes and properties without replacing the semantics of DCAT or DCAT-AP.</p></article>
+            <article><h4>Backward-compatible</h4><p>Existing DCAT-AP descriptions remain understandable by systems that do not process the cbm terms.</p></article>
+            <article><h4>Distribution-aware</h4><p>Structural metadata is attached to a distribution because different distributions of one dataset may expose different schemas or serialisations.</p></article>
+            <article><h4>Discovery-oriented</h4><p>Representative evidence is exposed to support relevance assessment without requiring full dataset access.</p></article>
+          </div>
+        </section>
+      </section>
+
+      <section id="status" data-toc="Status">
+        <h2>Status</h2>
+        <p>This document is the public technical documentation of the cbmDCAT-AP research profile presented in the published article <cite>Improving Data Discovery Effectiveness: Experimental Evaluation of Content-Based Catalogs in Data Spaces</cite>.</p>
+        <p>The profile is intended for practical implementation and reuse. Publication of the research contribution does not imply endorsement by SEMIC, the European Commission, or W3C, and this documentation does not claim to replace DCAT-AP or alter the semantics of reused vocabularies.</p>
+      </section>
+
+      <section id="conformance" data-toc="Conformance">
+        <h2>Conformance</h2>
+        <div class="notice">
+          <strong>Conformance scope.</strong> The published profile is designed to remain compatible with existing DCAT-AP harvesting and validation workflows. The reference publication defines the semantic model of the extension but does not introduce a separate standalone conformance regime or a cbm-specific SHACL constraint set.
+        </div>
+        <p>An implementation using cbmDCAT-AP should continue to satisfy the applicable requirements of the DCAT-AP profile it claims to implement. The cbm terms can then be added to express the content-level information described in this document.</p>
+        <p>The semantic domains and ranges of the five cbm properties are defined in the vocabulary. Cardinality and validation constraints should not be inferred beyond what is explicitly established in a future normative profile.</p>
+      </section>
+
+      <section id="terminology" data-toc="Terminology">
+        <h2>Terminology</h2>
+        <dl class="definitions">
+          <div><dt>Dataset</dt><dd>The conceptual collection of data being described, independently of a particular serialisation or access method.</dd></div>
+          <div><dt>Distribution</dt><dd>An accessible representation of a dataset, such as a CSV file, JSON resource, or other technical format.</dd></div>
+          <div><dt>Representative sample</dt><dd>A limited set of records derived from a dataset and exposed to support preliminary relevance assessment.</dd></div>
+          <div><dt>Data dictionary</dt><dd>A structured description of the fields contained in a particular dataset distribution.</dd></div>
+          <div><dt>Field</dt><dd>An individual variable or attribute, such as a column in a tabular distribution.</dd></div>
+        </dl>
+
+        <section id="prefixes" data-toc="Used prefixes" data-toc-level="3">
+          <h3>Used prefixes</h3>
+          <table class="data-table compact">
+            <thead><tr><th>Prefix</th><th>Namespace IRI</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td><code>cbm</code></td><td><code>http://example.org/cbm#</code></td><td>cbmDCAT-AP terms as represented in the reference publication</td></tr>
+              <tr><td><code>dcat</code></td><td><code>http://www.w3.org/ns/dcat#</code></td><td>Data Catalog Vocabulary</td></tr>
+              <tr><td><code>dcterms</code></td><td><code>http://purl.org/dc/terms/</code></td><td>Dublin Core Terms</td></tr>
+              <tr><td><code>schema</code></td><td><code>http://schema.org/</code></td><td>Schema.org terms reused by the reference publication</td></tr>
+              <tr><td><code>rdf</code></td><td><code>http://www.w3.org/1999/02/22-rdf-syntax-ns#</code></td><td>RDF vocabulary</td></tr>
+              <tr><td><code>rdfs</code></td><td><code>http://www.w3.org/2000/01/rdf-schema#</code></td><td>RDF Schema</td></tr>
+            </tbody>
+          </table>
+          <div class="notice caution">
+            <strong>Namespace note.</strong> The published article uses <code>http://example.org/cbm#</code> in its RDF listings. This documentation preserves that value to remain faithful to the publication. A different persistent production namespace should only be advertised after it has actually been registered and configured by the project maintainers.
+          </div>
+        </section>
+      </section>
+
+      <section id="overview" data-toc="Overview">
+        <h2>Overview</h2>
+        <p>The extension adds three classes and five properties around the existing DCAT dataset/distribution model. Samples are linked at dataset level because they provide evidence about the conceptual dataset. Data dictionaries are linked at distribution level because individual distributions may differ in schema, field names, types, formats, or serialisations.</p>
+
+        <section id="profile-diagram" data-toc="Application profile diagram" data-toc-level="3">
+          <h3>Application profile diagram</h3>
+          <figure class="diagram-card">
+            <img src="assets/figure_uml_dcat_extension_color_coded.png" alt="Diagram showing dcat:Dataset linked to cbm:Sample and dcat:Distribution, with the distribution linked to cbm:DataDictionary and cbm:Field.">
+            <figcaption>Core cbmDCAT-AP relationships. The figure is a UML diagram of the conceptual model presented in the reference publication.</figcaption>
+          </figure>
+        </section>
+
+        <section id="quick-summary" data-toc="Model summary" data-toc-level="3">
+          <h3>Model summary</h3>
+          <div class="summary-grid">
+            <div><span class="big-number">3</span><span>new classes</span></div>
+            <div><span class="big-number">5</span><span>new properties</span></div>
+            <div><span class="big-number">3</span><span>implementation mappings</span></div>
+            <div><span class="big-number">1</span><span>DCAT-AP-compatible extension</span></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="main-entities" data-toc="Main entities">
+        <h2>Main Entities</h2>
+        <p>The following classes constitute the content-based metadata layer introduced by cbmDCAT-AP.</p>
+
+        <article class="entity" id="sample" data-toc="Sample" data-toc-level="3">
+          <h3><code>cbm:Sample</code> — Sample</h3>
+          <dl class="term-meta">
+            <div><dt>URI</dt><dd><code>http://example.org/cbm#Sample</code></dd></div>
+            <div><dt>Superclass in RDF listing</dt><dd><code>rdf:Resource</code></dd></div>
+          </dl>
+          <h4>Definition</h4>
+          <p>A limited set of representative records derived from a dataset and exposed to support preliminary relevance assessment without requiring access to the complete dataset.</p>
+          <h4>Usage</h4>
+          <p>A sample is linked to <code>dcat:Dataset</code> because it represents evidence about the conceptual dataset rather than a specific serialisation. The reference publication also describes samples as potentially governed separately from the complete dataset so that a sample can be made available under more permissive access conditions.</p>
+          <h4>Relevant properties</h4>
+          <p><a href="#prop-isSampleOf"><code>cbm:isSampleOf</code></a>, together with reused descriptive properties such as <code>schema:description</code> and <code>schema:algorithm</code> in the published example.</p>
+        </article>
+
+        <article class="entity" id="data-dictionary" data-toc="Data Dictionary" data-toc-level="3">
+          <h3><code>cbm:DataDictionary</code> — Data Dictionary</h3>
+          <dl class="term-meta">
+            <div><dt>URI</dt><dd><code>http://example.org/cbm#DataDictionary</code></dd></div>
+            <div><dt>Superclass in RDF listing</dt><dd><code>rdf:Resource</code></dd></div>
+          </dl>
+          <h4>Definition</h4>
+          <p>A structured description of the fields contained in a particular dataset distribution.</p>
+          <h4>Usage</h4>
+          <p>A data dictionary is attached to <code>dcat:Distribution</code>. This placement makes the description sensitive to differences between distributions, including field names, datatypes, formats, and serialisations.</p>
+          <h4>Relevant properties</h4>
+          <p><a href="#prop-hasField"><code>cbm:hasField</code></a>.</p>
+        </article>
+
+        <article class="entity" id="field" data-toc="Field" data-toc-level="3">
+          <h3><code>cbm:Field</code> — Field</h3>
+          <dl class="term-meta">
+            <div><dt>URI</dt><dd><code>http://example.org/cbm#Field</code></dd></div>
+            <div><dt>Superclass in RDF listing</dt><dd><code>rdf:Resource</code></dd></div>
+          </dl>
+          <h4>Definition</h4>
+          <p>A description of an individual variable or attribute, such as a column in a tabular distribution.</p>
+          <h4>Usage</h4>
+          <p>A field may carry its technical name, a human-readable title, datatype information, a description, and representative values. In the published example these are expressed using <code>schema:name</code>, <code>dcterms:title</code>, <code>dcterms:type</code>, <code>dcterms:description</code>, and <code>cbm:sampleValue</code>.</p>
+        </article>
+      </section>
+
+      <section id="properties" data-toc="Properties">
+        <h2>Properties</h2>
+        <p>The extension defines the following five properties.</p>
+
+        <div class="property-list">
+          <article class="property" id="prop-isSampleOf" data-toc="is sample of" data-toc-level="3">
+            <h3><code>cbm:isSampleOf</code> — is sample of</h3>
+            <table class="data-table property-table"><tbody>
+              <tr><th>Domain</th><td><a href="#sample"><code>cbm:Sample</code></a></td></tr>
+              <tr><th>Range</th><td><code>dcat:Dataset</code></td></tr>
+              <tr><th>Definition</th><td>Relates example or sample data to a dataset.</td></tr>
+            </tbody></table>
+          </article>
+
+          <article class="property" id="prop-hasSample" data-toc="has sample" data-toc-level="3">
+            <h3><code>cbm:hasSample</code> — has sample</h3>
+            <table class="data-table property-table"><tbody>
+              <tr><th>Domain</th><td><code>dcat:Dataset</code></td></tr>
+              <tr><th>Range</th><td><a href="#sample"><code>cbm:Sample</code></a></td></tr>
+              <tr><th>Definition</th><td>Relates a dataset to example or sample data.</td></tr>
+            </tbody></table>
+          </article>
+
+          <article class="property" id="prop-hasDataDictionary" data-toc="has data dictionary" data-toc-level="3">
+            <h3><code>cbm:hasDataDictionary</code> — has data dictionary</h3>
+            <table class="data-table property-table"><tbody>
+              <tr><th>Domain</th><td><code>dcat:Distribution</code></td></tr>
+              <tr><th>Range</th><td><a href="#data-dictionary"><code>cbm:DataDictionary</code></a></td></tr>
+              <tr><th>Definition</th><td>Links a distribution to its structural metadata.</td></tr>
+            </tbody></table>
+          </article>
+
+          <article class="property" id="prop-hasField" data-toc="has field" data-toc-level="3">
+            <h3><code>cbm:hasField</code> — has field</h3>
+            <table class="data-table property-table"><tbody>
+              <tr><th>Domain</th><td><a href="#data-dictionary"><code>cbm:DataDictionary</code></a></td></tr>
+              <tr><th>Range</th><td><a href="#field"><code>cbm:Field</code></a></td></tr>
+              <tr><th>Definition</th><td>Lists the fields described by the data dictionary.</td></tr>
+            </tbody></table>
+          </article>
+
+          <article class="property" id="prop-sampleValue" data-toc="sample value" data-toc-level="3">
+            <h3><code>cbm:sampleValue</code> — sample value</h3>
+            <table class="data-table property-table"><tbody>
+              <tr><th>Domain</th><td><a href="#field"><code>cbm:Field</code></a></td></tr>
+              <tr><th>Range</th><td><code>rdf:Literal</code></td></tr>
+              <tr><th>Definition</th><td>Provides a representative value for the field.</td></tr>
+            </tbody></table>
+          </article>
+        </div>
+      </section>
+
+      <section id="quick-reference" data-toc="Quick reference">
+        <h2>Quick Reference of Classes and Properties</h2>
+        <h3>Classes</h3>
+        <table class="data-table">
+          <thead><tr><th>Class</th><th>Definition</th><th>Primary relationship</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#sample"><code>cbm:Sample</code></a></td><td>Representative records derived from a dataset.</td><td><code>cbm:isSampleOf → dcat:Dataset</code></td></tr>
+            <tr><td><a href="#data-dictionary"><code>cbm:DataDictionary</code></a></td><td>Structural description of a distribution's fields.</td><td><code>dcat:Distribution → cbm:hasDataDictionary</code></td></tr>
+            <tr><td><a href="#field"><code>cbm:Field</code></a></td><td>Description of an individual variable or column.</td><td><code>cbm:DataDictionary → cbm:hasField</code></td></tr>
+          </tbody>
+        </table>
+        <h3>Properties</h3>
+        <table class="data-table">
+          <thead><tr><th>Property</th><th>Domain</th><th>Range</th><th>Definition</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#prop-isSampleOf"><code>cbm:isSampleOf</code></a></td><td><code>cbm:Sample</code></td><td><code>dcat:Dataset</code></td><td>Relates example or sample data to a dataset.</td></tr>
+            <tr><td><a href="#prop-hasSample"><code>cbm:hasSample</code></a></td><td><code>dcat:Dataset</code></td><td><code>cbm:Sample</code></td><td>Relates a dataset to example or sample data.</td></tr>
+            <tr><td><a href="#prop-hasDataDictionary"><code>cbm:hasDataDictionary</code></a></td><td><code>dcat:Distribution</code></td><td><code>cbm:DataDictionary</code></td><td>Links a distribution to its structural metadata.</td></tr>
+            <tr><td><a href="#prop-hasField"><code>cbm:hasField</code></a></td><td><code>cbm:DataDictionary</code></td><td><code>cbm:Field</code></td><td>Lists the fields described by the data dictionary.</td></tr>
+            <tr><td><a href="#prop-sampleValue"><code>cbm:sampleValue</code></a></td><td><code>cbm:Field</code></td><td><code>rdf:Literal</code></td><td>Provides a representative value for the field.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="rdf" data-toc="RDF vocabulary">
+        <h2>RDF Vocabulary</h2>
+        <p>The reference publication defines the extension as an RDF schema in Turtle. The downloadable file below reproduces that published vocabulary and namespace.</p>
+        <div class="resource-links">
+          <a class="resource-card" href="vocabulary/cbmdcat-ap.ttl"><strong>cbmdcat-ap.ttl</strong><span>RDF vocabulary in Turtle</span></a>
+          <button class="resource-card as-button" data-copy-target="#vocab-code"><strong>Copy vocabulary</strong><span>Copy the Turtle source</span></button>
+        </div>
+        <pre id="vocab-code"><code>@prefix dcat: &lt;http://www.w3.org/ns/dcat#&gt; .
+@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix schema: &lt;http://schema.org/&gt; .
+@prefix cbm: &lt;http://example.org/cbm#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+
+cbm:Sample a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Sample" ;
+    rdfs:comment "Samples from a dataset." .
+
+cbm:DataDictionary a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Data Dictionary" ;
+    rdfs:comment "Describes fields in a dataset distribution." .
+
+cbm:Field a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Field" ;
+    rdfs:comment "A variable within a dataset (e.g., a column in a CSV file)." .
+
+cbm:isSampleOf a rdf:Property ;
+    rdfs:domain cbm:Sample ;
+    rdfs:range dcat:Dataset ;
+    rdfs:label "is sample of" .
+
+cbm:hasSample a rdf:Property ;
+    rdfs:domain dcat:Dataset ;
+    rdfs:range cbm:Sample ;
+    rdfs:label "has sample" .
+
+cbm:hasDataDictionary a rdf:Property ;
+    rdfs:domain dcat:Distribution ;
+    rdfs:range cbm:DataDictionary ;
+    rdfs:label "has data dictionary" .
+
+cbm:hasField a rdf:Property ;
+    rdfs:domain cbm:DataDictionary ;
+    rdfs:range cbm:Field ;
+    rdfs:label "has field" .
+
+cbm:sampleValue a rdf:Property ;
+    rdfs:domain cbm:Field ;
+    rdfs:range rdf:Literal ;
+    rdfs:label "sample value" .</code></pre>
+      </section>
+
+      <section id="usage-guidelines" data-toc="Usage guidelines">
+        <h2>General Usage Guidelines</h2>
+        <section id="dataset-sample" data-toc="Datasets and samples" data-toc-level="3">
+          <h3>Datasets and samples</h3>
+          <p>Use <code>cbm:hasSample</code> from a <code>dcat:Dataset</code> to identify a representative sample and <code>cbm:isSampleOf</code> from the sample back to its source dataset. The sample provides evidence for relevance assessment; it does not itself grant access to the protected full dataset.</p>
+        </section>
+        <section id="distribution-dictionary" data-toc="Distributions and data dictionaries" data-toc-level="3">
+          <h3>Distributions and data dictionaries</h3>
+          <p>Attach <code>cbm:DataDictionary</code> to the relevant <code>dcat:Distribution</code>, not generically to the dataset. This allows different distributions of the same conceptual dataset to expose different schemas, technical field names, datatypes, or serialisations.</p>
+        </section>
+        <section id="field-metadata" data-toc="Field metadata" data-toc-level="3">
+          <h3>Field metadata and representative values</h3>
+          <p>Use <code>cbm:Field</code> to describe each field. The published example combines the new class with established descriptive terms: <code>schema:name</code> for the technical field name, <code>dcterms:title</code> for a human-readable title, <code>dcterms:type</code> for datatype information, <code>dcterms:description</code> for a field description, and <code>cbm:sampleValue</code> for a representative value.</p>
+        </section>
+        <section id="policy-aware-publication" data-toc="Policy-aware publication" data-toc-level="3">
+          <h3>Policy-aware publication of sample content</h3>
+          <p>Representative sampling is not an anonymisation mechanism. The published approach places a provider-controlled preprocessing stage before sample generation. Fields can be classified as publishable, conditionally publishable, or excluded; restricted fields can be masked, generalised, aggregated, suppressed, or removed before embeddings and clustering are computed.</p>
+          <p>The resulting sample is checked again against the publication policy. If a compliant sample cannot be produced without unacceptable disclosure risk, the provider may publish the data dictionary without sample values.</p>
+        </section>
+      </section>
+
+      <section id="sample-generation" data-toc="Sample generation">
+        <h2>Representative Sample Generation <span class="badge informative">informative</span></h2>
+        <p>The extension model does not require one specific sampling algorithm. The published evaluation uses a clustering-based method that produces a compact table of actual source rows.</p>
+        <ol class="steps">
+          <li><strong>Policy-aware preprocessing.</strong> Remove or transform fields that are not authorised for sample publication.</li>
+          <li><strong>Row representation.</strong> Transform each eligible row into a numerical representation using word embeddings.</li>
+          <li><strong>Clustering.</strong> Apply K-means to divide the vector space into <em>k</em> groups of semantically similar rows.</li>
+          <li><strong>Representative selection.</strong> For each cluster, select the original row whose vector is closest to the cluster centroid.</li>
+          <li><strong>Publication validation.</strong> Validate the selected rows against the same provider-defined publication policy before registering the sample as a catalogue asset.</li>
+        </ol>
+        <div class="notice caution"><strong>Important.</strong> The selected values are real rows from the source dataset. Sampling improves compactness and semantic coverage but must not be interpreted as privacy protection or anonymisation.</div>
+      </section>
+
+      <section id="implementation-mappings" data-toc="Implementation mappings">
+        <h2>Implementation Mappings <span class="badge informative">informative</span></h2>
+        <p>The cbmDCAT-AP vocabulary is independent of a particular data-space implementation. The reference publication demonstrates adoption mappings for Eclipse Dataspace Components (EDC), IDSA, and CKAN.</p>
+
+        <section id="mapping-edc" data-toc="Eclipse Dataspace Components" data-toc-level="3">
+          <h3>Eclipse Dataspace Components (EDC)</h3>
+          <table class="data-table mapping-table">
+            <thead><tr><th>cbmDCAT-AP / DCAT concept</th><th>EDC implementation concept</th></tr></thead>
+            <tbody>
+              <tr><td><code>dcat:Catalog</code></td><td>Provider catalogue</td></tr>
+              <tr><td><code>dcat:Dataset</code></td><td>Protected asset for the original dataset</td></tr>
+              <tr><td><code>cbm:Sample</code></td><td>Separate sample asset, potentially governed by more permissive policies</td></tr>
+              <tr><td><code>dcat:Distribution</code></td><td>Distribution associated with the asset</td></tr>
+              <tr><td><code>cbm:DataDictionary</code></td><td>Content metadata stored with asset metadata</td></tr>
+              <tr><td><code>dcat:DataService</code></td><td>EDC distribution/access mechanism in the mapping described by the reference publication</td></tr>
+            </tbody>
+          </table>
+          <p>Because EDC authorisation is defined at asset level in the described mapping, the original data and representative sample are modelled as separate governed assets.</p>
+        </section>
+
+        <section id="mapping-idsa" data-toc="IDSA" data-toc-level="3">
+          <h3>International Data Spaces (IDSA)</h3>
+          <table class="data-table mapping-table">
+            <thead><tr><th>cbmDCAT-AP / DCAT concept</th><th>IDSA implementation concept</th></tr></thead>
+            <tbody>
+              <tr><td><code>dcat:Catalog</code></td><td>Provider catalogue</td></tr>
+              <tr><td><code>dcat:Dataset</code></td><td>Protected resource</td></tr>
+              <tr><td><code>cbm:Sample</code></td><td>Separate sample resource when access conditions differ</td></tr>
+              <tr><td><code>dcat:Distribution</code></td><td>Resource representation</td></tr>
+              <tr><td><code>dcat:DataService</code></td><td>Artifact or access endpoint function</td></tr>
+              <tr><td><code>cbm:DataDictionary</code> / <code>cbm:Field</code></td><td>Content-level metadata stored alongside resource or artifact metadata</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="mapping-ckan" data-toc="CKAN" data-toc-level="3">
+          <h3>CKAN</h3>
+          <table class="data-table mapping-table">
+            <thead><tr><th>cbmDCAT-AP / DCAT concept</th><th>CKAN implementation concept</th></tr></thead>
+            <tbody>
+              <tr><td><code>dcat:Catalog</code></td><td>CKAN organisation (closest analogue in the published mapping)</td></tr>
+              <tr><td><code>dcat:Dataset</code></td><td>CKAN dataset record</td></tr>
+              <tr><td>Original data and <code>cbm:Sample</code></td><td>Distinct CKAN resources in the same dataset record</td></tr>
+              <tr><td><code>dcat:Distribution</code> / access</td><td>CKAN resource format and access location</td></tr>
+              <tr><td><code>cbm:DataDictionary</code> / <code>cbm:Field</code></td><td>CKAN DataStore data-dictionary mechanism for supported tabular formats</td></tr>
+              <tr><td><code>cbm:sampleValue</code></td><td>Explicit value or value derived from the associated sample resource</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+
+      <section id="example" data-toc="Example">
+        <h2>Example: Urban Biodiversity Survey</h2>
+        <p>The following Turtle example is reproduced from the model example in the reference publication. It shows a dataset with a representative sample and a distribution-specific data dictionary containing two fields.</p>
+        <div class="resource-links">
+          <a class="resource-card" href="examples/urban-biodiversity.ttl"><strong>urban-biodiversity.ttl</strong><span>Download the complete example</span></a>
+          <button class="resource-card as-button" data-copy-target="#example-code"><strong>Copy example</strong><span>Copy the Turtle source</span></button>
+        </div>
+        <pre id="example-code"><code>@prefix dcat: &lt;http://www.w3.org/ns/dcat#&gt; .
+@prefix cbm: &lt;http://example.org/cbm#&gt; .
+@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix schema: &lt;http://schema.org/&gt; .
+@prefix ex: &lt;http://example.org/resource/&gt; .
+
+ex:urban-biodiversity-dataset a dcat:Dataset ;
+    dcterms:title "Urban Biodiversity Survey" ;
+    cbm:hasSample ex:biodiversity-sample ;
+    dcat:distribution ex:biodiversity-distribution .
+
+ex:biodiversity-sample a cbm:Sample ;
+    schema:description "Example data from 3 surveyed gardens." ;
+    schema:algorithm "Hierarchical Clustering" ;
+    cbm:isSampleOf ex:urban-biodiversity-dataset .
+
+ex:biodiversity-distribution a dcat:Distribution ;
+    dcterms:format "CSV" ;
+    cbm:hasDataDictionary ex:bio-data-dictionary .
+
+ex:bio-data-dictionary a cbm:DataDictionary ;
+    cbm:hasField ex:field-species, ex:field-abundance .
+
+ex:field-species a cbm:Field ;
+    schema:name "species" ;
+    dcterms:title "Species Name" ;
+    dcterms:type "string" ;
+    dcterms:description "Scientific name of observed species" ;
+    cbm:sampleValue "Bombus terrestris" .
+
+ex:field-abundance a cbm:Field ;
+    schema:name "abundance" ;
+    dcterms:title "Abundance" ;
+    dcterms:type "integer" ;
+    dcterms:description "Count of individuals observed" ;
+    cbm:sampleValue "7" .</code></pre>
+      </section>
+
+      <section id="references" data-toc="References">
+        <h2>References</h2>
+        <ol class="references">
+          <li><strong>DCAT-AP 3.0.</strong> European DCAT Application Profile for data portals. <a href="https://semiceu.github.io/DCAT-AP/releases/3.0.0/">SEMIC / Interoperable Europe specification</a>.</li>
+          <li><strong>Data Catalog Vocabulary (DCAT) — Version 3.</strong> W3C Recommendation. <a href="https://www.w3.org/TR/vocab-dcat-3/">W3C DCAT 3</a>.</li>
+          <li><strong>Morejón, A., Berenguer, A., de Espona, L., Tomás, D., and Mazón, J.-N.</strong> <cite>Improving Data Discovery Effectiveness: Experimental Evaluation of Content-Based Catalogs in Data Spaces.</cite> <em>Computer Science and Information Systems</em>, 2026. This is the reference publication for the cbmDCAT-AP model documented on this site.</li>
+        </ol>
+      </section>
+
+      <footer class="spec-footer">
+        <p><strong>cbmDCAT-AP</strong> — published research profile documentation.</p>
+      </footer>
+    </main>
+  </div>
+  <button class="back-top" id="back-top" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>
