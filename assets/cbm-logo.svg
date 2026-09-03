@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">cbmDCAT-AP</title>
+  <rect x="4" y="4" width="56" height="56" rx="9" fill="#fff" stroke="#005ea8" stroke-width="3"/>
+  <path d="M16 20h32M16 32h32M16 44h20" stroke="#005ea8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="46" cy="44" r="7" fill="#e94b5f"/>
+</svg>
