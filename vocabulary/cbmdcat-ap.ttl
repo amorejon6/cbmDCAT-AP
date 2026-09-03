@@ -1,0 +1,52 @@
+# cbmDCAT-AP vocabulary
+#
+# IMPORTANT: The namespace below is the provisional namespace used in the
+# research manuscript. Replace it with a persistent namespace before a formal
+# public release.
+
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema: <http://schema.org/> .
+@prefix cbm: <http://example.org/cbm#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+cbm:Sample a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Sample" ;
+    rdfs:comment "Samples from a dataset." .
+
+cbm:DataDictionary a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Data Dictionary" ;
+    rdfs:comment "Describes fields in a dataset distribution." .
+
+cbm:Field a rdfs:Class ;
+    rdfs:subClassOf rdf:Resource ;
+    rdfs:label "Field" ;
+    rdfs:comment "A variable within a dataset (e.g., a column in a CSV file)." .
+
+cbm:isSampleOf a rdf:Property ;
+    rdfs:domain cbm:Sample ;
+    rdfs:range dcat:Dataset ;
+    rdfs:label "is sample of" .
+
+cbm:hasSample a rdf:Property ;
+    rdfs:domain dcat:Dataset ;
+    rdfs:range cbm:Sample ;
+    rdfs:label "has sample" .
+
+cbm:hasDataDictionary a rdf:Property ;
+    rdfs:domain dcat:Distribution ;
+    rdfs:range cbm:DataDictionary ;
+    rdfs:label "has data dictionary" .
+
+cbm:hasField a rdf:Property ;
+    rdfs:domain cbm:DataDictionary ;
+    rdfs:range cbm:Field ;
+    rdfs:label "has field" .
+
+cbm:sampleValue a rdf:Property ;
+    rdfs:domain cbm:Field ;
+    rdfs:range rdf:Literal ;
+    rdfs:label "sample value" .
