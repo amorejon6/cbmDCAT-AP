@@ -1,0 +1,36 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix cbm: <http://example.org/cbm#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema: <http://schema.org/> .
+@prefix ex: <http://example.org/resource/> .
+
+ex:urban-biodiversity-dataset a dcat:Dataset ;
+    dcterms:title "Urban Biodiversity Survey" ;
+    cbm:hasSample ex:biodiversity-sample ;
+    dcat:distribution ex:biodiversity-distribution .
+
+ex:biodiversity-sample a cbm:Sample ;
+    schema:description "Example data from 3 surveyed gardens." ;
+    schema:algorithm "Hierarchical Clustering" ;
+    cbm:isSampleOf ex:urban-biodiversity-dataset .
+
+ex:biodiversity-distribution a dcat:Distribution ;
+    dcterms:format "CSV" ;
+    cbm:hasDataDictionary ex:bio-data-dictionary .
+
+ex:bio-data-dictionary a cbm:DataDictionary ;
+    cbm:hasField ex:field-species, ex:field-abundance .
+
+ex:field-species a cbm:Field ;
+    schema:name "species" ;
+    dcterms:title "Species Name" ;
+    dcterms:type "string" ;
+    dcterms:description "Scientific name of observed species" ;
+    cbm:sampleValue "Bombus terrestris" .
+
+ex:field-abundance a cbm:Field ;
+    schema:name "abundance" ;
+    dcterms:title "Abundance" ;
+    dcterms:type "integer" ;
+    dcterms:description "Count of individuals observed" ;
+    cbm:sampleValue "7" .
